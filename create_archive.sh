@@ -4,24 +4,24 @@ for DIRECTORY in */
 do
     [[ -d "$DIRECTORY" ]] || continue
 
-    echo "Archiving ${DIRECTORY}"
+    echo "$(date) Archiving ${DIRECTORY}"
 
     ARCHIVE="${DIRECTORY%/}.tar.xz"
-    echo "Archive file name ${ARCHIVE}"
+    echo "$(date) Archive file name ${ARCHIVE}"
 
     tar -cJf "$ARCHIVE" "$DIRECTORY"
 
     EXITCODE=$?
 
     if [[ $EXITCODE -eq 0 ]]; then
-        echo "Removing ${DIRECTORY}"
+        echo "$(date) Removing ${DIRECTORY}"
 
         rm -r "${DIRECTORY}"
 
-        echo "Done removing ${DIRECTORY}"
+        echo "$(date) Done removing ${DIRECTORY}"
     else 
-        echo "Error occurred while archiving. Exit code ${EXITCODE}"
+        echo "$(date) Error occurred while archiving. Exit code ${EXITCODE}"
     fi
 
-    echo "Done archiving ${DIRECTORY}"
+    echo "$(date) Done archiving ${DIRECTORY}"
 done
