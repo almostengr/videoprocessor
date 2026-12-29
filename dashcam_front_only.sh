@@ -7,12 +7,12 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 source "$SCRIPT_DIR/dashcam_common.sh"
 
 DEBUG=1
-BASE_DIRECTORY="/mnt/d74511ce-4722-471d-8d27-05013fd521b3/videos/dashcam3"
+# BASE_DIRECTORY="/mnt/d74511ce-4722-471d-8d27-05013fd521b3/videos/dashcam3"
 
-INCOMING_DIRECTORY="${BASE_DIRECTORY}/incoming"
-PROCESSED_DIRECTORY="${BASE_DIRECTORY}/processed"
-ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive"
-ACTIVE_FILE="${BASE_DIRECTORY}/.active.txt"
+# INCOMING_DIRECTORY="${BASE_DIRECTORY}/incoming"
+# PROCESSED_DIRECTORY="${BASE_DIRECTORY}/processed"
+# ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive"
+# ACTIVE_FILE="${BASE_DIRECTORY}/.active.txt"
 
 mergeFrontAndRearFiles() {
     ## merge front and rear files
@@ -25,21 +25,21 @@ mergeFrontAndRearFiles() {
     done
 }
 
-exitWhenActiveFilePresent
+# exitWhenActiveFilePresent
 
-createMissingDirectories
+# createMissingDirectories
 
-changeToIncomingDirectory
+# changeToIncomingDirectory
 
 # for videoDirectory in $(ls -1 "${INCOMING_DIRECTORY}")
-for videoDirectory in */
-do
-    check_disk_space
+# for videoDirectory in */
+# do
+    # check_disk_space
     
     # fullVideoDirectory="${INCOMING_DIRECTORY}/${videoDirectory}"
-    fullVideoDirectory="${videoDirectory}"
+    # fullVideoDirectory="${videoDirectory}"
 
-    cd "${fullVideoDirectory}" || exit
+    # cd "${fullVideoDirectory}" || exit
 
     exitWhenExcludedFilesPresent
 
@@ -47,9 +47,9 @@ do
 
     lowercaseAllFileNames
 
-    mergeFrontAndRearFiles
+    # mergeFrontAndRearFiles
 
-    createFfmpegInputFile ts
+    createFfmpegInputFile mp4
 
     selectMixTrack
 
@@ -58,12 +58,12 @@ do
     debugMessage "Creating output with graphics file"
 
     # render the video file without graphics included
-    /usr/bin/ffmpeg -y -hide_banner -init_hw_device vaapi=foo:/dev/dri/renderD128 -hwaccel vaapi -hwaccel_output_format nv12 -f concat -safe 0 -i /usr/bin/ffmpeg.input -i "${MIX_AUDIO_TRACK_FILE}" -filter_hw_device foo -vf "format=vaapi|nv12,hwupload" -vcodec h264_vaapi -shortest -map 0:v:0 -map 1:a:0 "outputNoGraphics.mp4"
+    /usr/bin/ffmpeg -y -hide_banner -init_hw_device vaapi=foo:/dev/dri/renderD128 -hwaccel vaapi -hwaccel_output_format nv12 -f concat -safe 0 -i ffmpeg.input -i "${MIX_AUDIO_TRACK_FILE}" -filter_hw_device foo -vf "format=vaapi|nv12,hwupload" -vcodec h264_vaapi -shortest -map 0:v:0 -map 1:a:0 "outputNoGraphics.mp4"
 
     commandReturnCode=$?
     if [ $commandReturnCode -gt 0 ]; then
         infoMessage "Rendering with CPU"
-        /usr/bin/ffmpeg -y -hide_banner -f concat -safe 0 -i /usr/bin/ffmpeg.input -i "${MIX_AUDIO_TRACK_FILE}" -shortest -map 0:v:0 -map 1:a:0 "outputNoGraphics.mp4"
+        /usr/bin/ffmpeg -y -hide_banner -f concat -safe 0 -i ffmpeg.input -i "${MIX_AUDIO_TRACK_FILE}" -shortest -map 0:v:0 -map 1:a:0 "outputNoGraphics.mp4"
 
         commandReturnCode=$?
         if [ $commandReturnCode -gt 0 ]; then
@@ -100,23 +100,25 @@ do
     fi
 
     # move output file
-    mv outputFinal.mp4 "${ARCHIVE_DIRECTORY}/${videoDirectory}.mp4"
+    # mv outputFinal.mp4 "${ARCHIVE_DIRECTORY}/${videoDirectory}.mp4"
 
     # archive the file video file and move it
-    tarballArchiveFile="${videoDirectory}.tar.xz"
-    tar -cJf "$tarballArchiveFile" outputNoGraphics.mp4
+    # tarballArchiveFile="${videoDirectory}.tar.xz"
+    # tar -cJf "$tarballArchiveFile" outputNoGraphics.mp4
+#    tar -cJf archive.tar.xz outputNoGraphics.mp4
 
-    returnCode=$?
-    if [ ${returnCode} -gt 0 ]; then
-        errorMessage "Unable to archive video file."
-        mv "${fullVideoDirectory}" "${ERROR_DIRECTORY}"
-    fi
-    mv "${tarballArchiveFile}" "${ARCHIVE_DIRECTORY}/${tarballArchiveFile}"
+    # returnCode=$?
+    # if [ ${returnCode} -gt 0 ]; then
+    #     errorMessage "Unable to archive video file."
+    #     mv "${fullVideoDirectory}" "${ERROR_DIRECTORY}"
+    # fi
+    # mv "${tarballArchiveFile}" "${ARCHIVE_DIRECTORY}/${tarballArchiveFile}"
 
     # move video directory to Processed directory
-    infoMessage "Moving video directory to Processed folder"
-    changeToIncomingDirectory
-    mv "${videoDirectory}" "${PROCESSED_DIRECTORY}"
-done
+    # infoMessage "Moving video directory to Processed folder"
+    # changeToIncomingDirectory
+    # mv "${videoDirectory}" "${PROCESSED_DIRECTORY}"
+# done
 
-removeActiveFile
+# removeActiveFile
+clear

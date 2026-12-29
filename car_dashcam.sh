@@ -7,18 +7,18 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 source "$SCRIPT_DIR/dashcam_common.sh"
 
 DEBUG=1
-BASE_DIRECTORY="/mnt/d74511ce-4722-471d-8d27-05013fd521b3/videos/dashcam2"
+# BASE_DIRECTORY="/mnt/d74511ce-4722-471d-8d27-05013fd521b3/videos/car_dashcam"
 
-INCOMING_DIRECTORY="${BASE_DIRECTORY}/incoming"
-PROCESSED_DIRECTORY="${BASE_DIRECTORY}/processed"
-ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive"
-ACTIVE_FILE="${BASE_DIRECTORY}/.active.txt"
+# INCOMING_DIRECTORY="${BASE_DIRECTORY}/incoming"
+# PROCESSED_DIRECTORY="${BASE_DIRECTORY}/processed"
+# ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive"
+# ACTIVE_FILE="${BASE_DIRECTORY}/.active.txt"
 
 flipRearCameraFiles() {
-	rearCameraFiles=$(ls -1 *NR* | wc -l)
+	rearCameraFiles=$(ls -1 *nr* | wc -l)
 
 	if [ $rearCameraFiles -gt 0 ]; then
-		for rearCameraFile in *NR*mp4
+		for rearCameraFile in *nr*mp4
 		do
 			ffmpeg -i "${rearCameraFile}" -vf "vflip" "${rearCameraFlie}.flipped.mp4"
 
@@ -34,21 +34,21 @@ flipRearCameraFiles() {
 	fi
 }
 
-exitWhenActiveFilePresent
+# exitWhenActiveFilePresent
 
-createMissingDirectories
+# createMissingDirectories
 
-changeToIncomingDirectory
+# changeToIncomingDirectory
 
 # for videoDirectory in $(ls -1 "${INCOMING_DIRECTORY}")
-for videoDirectory in */
-do
-    check_disk_space
+# for videoDirectory in */
+# do
+#     checkDiskSpace
     
     # fullVideoDirectory="${INCOMING_DIRECTORY}/${videoDirectory}"
-    fullVideoDirectory="${videoDirectory}"
+    # fullVideoDirectory="${videoDirectory}"
 
-    cd "${fullVideoDirectory}" || exit
+    # cd "${fullVideoDirectory}" || exit
 
     exitWhenExcludedFilesPresent
 
@@ -88,7 +88,7 @@ do
     # fi
 
     # add graphics to video
-    videoGraphicsFilter="drawtext=textfile:'${channelBrandText}':fontcolor=${textColor}@0.6:fontsize=${fontSize}:${UPPERRIGHT}:box=1:boxcolor=${bgBoxColor}@0.4:boxborderw=10"
+    videoGraphicsFilter="drawtext=textfile:'${DASHCAM_BRANDING}':fontcolor=${textColor}@0.6:fontsize=${fontSize}:${UPPERRIGHT}:box=1:boxcolor=${bgBoxColor}@0.4:boxborderw=10"
 
     if [ "${subscribeBoxText}" != "" ]; then
         videoGraphicsFilter="${videoGraphicsFilter},drawtext=text='${subscribeBoxText}':fontcolor=${textColor}:box=1:boxcolor=${subscribeBoxColor}@1:boxborderw=20:fontsize=${fontSize}:${LOWERLEFT}:enable='if(lt(t,10),0,if(lt(mod(t-10,${brandDelaySeconds}),${ctaDuration}),1,0))'"
@@ -115,23 +115,25 @@ do
     fi
 
     # move output file
-    mv outputFinal.mp4 "${ARCHIVE_DIRECTORY}/${videoDirectory}.mp4"
+    # mv outputFinal.mp4 "${ARCHIVE_DIRECTORY}/${videoDirectory}.mp4"
 
     # archive the file video file and move it
-    tarballArchiveFile="${videoDirectory}.tar.xz"
-    tar -cJf "$tarballArchiveFile" outputNoGraphics.mp4
+#     tarballArchiveFile="${videoDirectory}.tar.xz"
+#     tar -cJf "$tarballArchiveFile" outputNoGraphics.mp4
 
-    returnCode=$?
-    if [ ${returnCode} -gt 0 ]; then
-        errorMessage "Unable to archive video file."
-        mv "${fullVideoDirectory}" "${ERROR_DIRECTORY}"
-    fi
-    mv "${tarballArchiveFile}" "${ARCHIVE_DIRECTORY}/${tarballArchiveFile}"
+    tar -cJF archive.tar.xz outputNoGraphics.mp4
 
-    # move video directory to Processed directory
-    infoMessage "Moving video directory to Processed folder"
-    changeToIncomingDirectory
-    mv "${videoDirectory}" "${PROCESSED_DIRECTORY}"
-done
+#     returnCode=$?
+#     if [ ${returnCode} -gt 0 ]; then
+#         errorMessage "Unable to archive video file."
+#         mv "${fullVideoDirectory}" "${ERROR_DIRECTORY}"
+#     fi
+#     mv "${tarballArchiveFile}" "${ARCHIVE_DIRECTORY}/${tarballArchiveFile}"
 
-removeActiveFile
+#     # move video directory to Processed directory
+#     infoMessage "Moving video directory to Processed folder"
+#     changeToIncomingDirectory
+#     mv "${videoDirectory}" "${PROCESSED_DIRECTORY}"
+# done
+
+# removeActiveFile

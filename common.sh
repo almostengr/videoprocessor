@@ -44,6 +44,11 @@ bgBoxColor="black"
 brandDelaySeconds=297
 fontSize="h/34"
 
+DASHCAM_BRANDING="Kenny Ram Dash Cam"
+ALMOSTENGR_BRANDING="@almostengr"
+RHTSERVICES_BRANDING="rhtservices.net"
+CARRIAGE_HILLS_BRANDING="Carriage Hills Neighborhood Assocation"
+
 check_disk_space() {
     # Set your minimum required space in Gigabytes (e.g., 20 GB)
     local MIN_SPACE_GB=20
@@ -70,6 +75,15 @@ check_disk_space() {
     fi
     
     # echo "Disk space check passed. Proceeding with video generation..."
+}
+
+checkDiskSpace() {
+	PERCENTAGE_USED=$(df -h  .  | tail -1 | awk '{print $5}' | sed 's/%//g')
+
+	if [ $PERCENTAGE_USED -gt 90 ]; then
+		errorMessage "Not enough free disk space: ${PERCENTAGE_USED}%"
+		exit 9
+	fi
 }
 
 getFirstVideoDirectory() {
@@ -161,12 +175,23 @@ removeActiveFile()
 createFfmpegInputFile()
 {
     debugMessage "Video format type: $1"
-    touch ffmpeg.input
+    # touch ffmpeg.input
 
-    for tsFile in "$(pwd)"/*$1
-    do
-        echo "file '${tsFile}'" >> ffmpeg.input
-    done
+    # for tsFile in "$(pwd)"/*$1
+    # do
+    #     echo "file '${tsFile}'" >> ffmpeg.input
+    # done
+    # if input file does not exist, then create it based on the folder contents
+    if [ ! -f "ffmpeg.input" ]; then
+        # debugMessage "Video format type: $1"
+        debugMessage "Creating ffmpeg.input file"
+        touch ffmpeg.input
+
+        for tsFile in "$(pwd)"/*$1
+        do
+            echo "file '${tsFile}'" >> ffmpeg.input
+        done
+    fi
 }
 
 # check for single process running
@@ -199,7 +224,7 @@ lowercaseAllFileNames() {
 exitWhenExcludedFilesPresent() {
     # stop processing if excluded files are present
 
-    fileCount=$(find . -type f \( -name "*.kdenlive" -o -name "details.txt" \) | wc -l)
+    fileCount=$(find . -type f \( -name "*.kdenlive" -o -name "details.txt" -o -name "outputFinal.mp4" -o -name "outputNoGraphics.mp4" \) | wc -l)
 
     if [ $fileCount -gt 0 ]; then
         mv "$1" "$1.errorOccurred"
@@ -208,7 +233,7 @@ exitWhenExcludedFilesPresent() {
 }
 
 removePreviousRenderFiles() {
-    rm ffmpeg.input outputFinal.mp4 outputNoGraphics.mp4 $FINAL_OUTPUT_VERTICAL foreground.mp4 background.mp4 *ts *mp3
+    rm *ts *mp3 *m4a
 }
 
 moveFinalOutputFIle() {
@@ -252,3 +277,5 @@ shopt -s nullglob
 
 # clean up old log files
 find "${LOG_DIRECTORY}" -mtime +30 -exec rm {} \;
+
+

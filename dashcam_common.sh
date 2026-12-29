@@ -19,7 +19,7 @@ selectCallToAction() {
         ;;
 
         1)
-        subscribeBoxText="NEXT EXIT: SUBSCRIBE"
+        subscribeBoxText="NEXT EXIT... SUBSCRIBE TO KENNY RAM DASH CAM"
         ;;
 
         2)
