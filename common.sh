@@ -223,12 +223,12 @@ lowercaseAllFileNames() {
 
 exitWhenExcludedFilesPresent() {
     # stop processing if excluded files are present
-
     fileCount=$(find . -type f \( -name "*.kdenlive" -o -name "details.txt" -o -name "outputFinal.mp4" -o -name "outputNoGraphics.mp4" \) | wc -l)
 
     if [ $fileCount -gt 0 ]; then
-        mv "$1" "$1.errorOccurred"
+        # mv "$1" "$1.errorOccurred"
         errorMessage "Invalid files present. Please remove the files from the directory"
+        exit 10
     fi
 }
 
@@ -266,6 +266,75 @@ renderVerticalVideo() {
     ffmpeg -y -hide_banner -i foreground.mp4 -i background.mp4 -filter_complex "[0:v]setpts=PTS-STARTPTS[fg];[1:v]setpts=PTS-STARTPTS[bg];[bg][fg]overlay=(W-w)/2:(H-h)/2" -c:a copy "outputNoGraphics.mp4"
 }
 
+renderFinalVideo() { 
+    local videoGraphicsFilter="$1"
+
+    debugMessage "Creating output with graphics file"
+
+    /usr/bin/ffmpeg -y -hide_banner -init_hw_device vaapi=foo:/dev/dri/renderD128 -hwaccel vaapi -hwaccel_output_format nv12 -safe 0 -i outputNoGraphics.mp4 -filter_hw_device foo -vf "${1}, format=vaapi|nv12,hwupload" -vcodec h264_vaapi -shortest -c:a copy outputFinal.mp4
+
+    commandReturnCode=$?
+    if [ $commandReturnCode -gt 0 ]; then
+        infoMessage "Rendering with CPU"
+        /usr/bin/ffmpeg -y -hide_banner -i outputNoGraphics.mp4 -vf "${videoGraphicsFilter}" -shortest -c:a copy outputFinal.mp4;
+
+        commandReturnCode=$?
+        if [ $commandReturnCode -gt 0 ]; then
+            errorMessage "Unable to render with CPU"
+        fi
+    fi
+}
+
+loadChannelDashCam() { 
+    # AUDIO=$(selectMixTrack())
+    CHANNEL_BRAND_TEXT="KENNY RAM DASH CAM"
+    BRAND_TEXT_BG_COLOR="green"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_dashcam"
+}
+
+loadChannelDashCamCar() { 
+    # AUDIO=$(selectMixTrack())
+    CHANNEL_BRAND_TEXT="KENNY RAM DASH CAM"
+    BRAND_TEXT_BG_COLOR="green"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_dashcam"
+}
+
+loadChannelDashCamTruck() { 
+    # AUDIO=$(selectMixTrack())
+    CHANNEL_BRAND_TEXT="KENNY RAM DASH CAM"
+    BRAND_TEXT_BG_COLOR="green"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_dashcam"
+}
+
+loadChannelAlmostengr() { 
+    CHANNEL_BRAND_TEXT="@ALMOSTENGR"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_personal"
+}
+
+loadChannelRhtServices() { 
+    CHANNEL_BRAND_TEXT="RHTSERVICES.NET"
+    BRAND_TEXT_BG_COLOR="Darkorange"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_handyman"
+}
+
+loadToastmasters() { 
+    CHANNEL_BRAND_TEXT="TOWERTOASTMASTERS.ORG"
+    BRAND_TEXT_BG_COLOR="royalblue"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_toastmasters"
+}
+
+loadChannelCarriageHills(){ 
+    CHANNEL_BRAND_TEXT="CARRIAGE HILLS NEIGHBORHOOD ASSOCIATION"
+    BRAND_TEXT_BG_COLOR="green"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_chna"
+}
+
+loadChannelLightShow() { 
+    CHANNEL_BRAND_TEXT="$(date +%Y) CHRISTMAS LIGHT SHOW"
+    BRAND_TEXT_BG_COLOR="maroon"
+    ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_personal"
+}   
+
 if [ $DEBUG -eq 1 ]; then
     set -x
 fi
@@ -277,5 +346,3 @@ shopt -s nullglob
 
 # clean up old log files
 find "${LOG_DIRECTORY}" -mtime +30 -exec rm {} \;
-
-

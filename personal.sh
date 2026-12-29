@@ -69,21 +69,6 @@ if [ "${subscribeBoxText}" != "" ]; then
     videoGraphicsFilter="${videoGraphicsFilter},drawtext=text='${subscribeBoxText}':fontcolor=white:box=1:boxcolor=${subscribeBoxColor}@1:boxborderw=20:fontsize=${fontSize}:${LOWERLEFT}:enable='if(lt(t,10),0,if(lt(mod(t-10,${brandDelaySeconds}),${ctaDuration}),1,0))'"
 fi
 
-if [ "${followPageText}" != "" ]; then
-    videoGraphicsFilter="${videoGraphicsFilter},drawtext=text='${followPageText}':fontcolor=white:box=1:boxcolor=${followBoxColor}@1:boxborderw=20:fontsize=${fontSize}:${LOWER_LEFT1}:enable='if(lt(t,10),0,if(lt(mod(t-10,${brandDelaySeconds}),${ctaDuration}),1,0))'"
-fi
+renderFinalVideo "${videoGraphicsFilter}"
 
-debugMessage "Creating output without graphics file"
-
-/usr/bin/ffmpeg -y -hide_banner -init_hw_device vaapi=foo:/dev/dri/renderD128 -hwaccel vaapi -hwaccel_output_format nv12 -safe 0 -i outputNoGraphics.mp4 -filter_hw_device foo -vf "${videoGraphicsFilter}, format=vaapi|nv12,hwupload" -vcodec h264_vaapi -shortest -c:a copy outputFinal.mp4
-
-commandReturnCode=$?
-if [ $commandReturnCode -gt 0 ]; then
-    infoMessage "Rendering with CPU"
-    /usr/bin/ffmpeg -y -hide_banner -i outputNoGraphics.mp4 -vf "${videoGraphicsFilter}" -shortest -c:a copy outputFinal.mp4;
-
-    commandReturnCode=$?
-    if [ $commandReturnCode -gt 0 ]; then
-        errorMessage "Unable to render with CPU"
-    fi
-fi
+clear

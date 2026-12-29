@@ -14,7 +14,7 @@ subscribeBoxText="SUBSCRIBE AND FOLLOW TO SEE MORE HOME IMPROVEMENT PROJECTS"
 
 exitWhenExcludedFilesPresent
 
-rm *ts *mp3 *m4a
+removePreviousRenderFiles
 
 lowercaseAllFileNames
 
