@@ -7,7 +7,6 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 source "$SCRIPT_DIR/common.sh"
 
 DEBUG=1
-
 bgBoxColor="black"
 channelBrandText="RHTSERVICES.NET"
 subscribeBoxText="SUBSCRIBE AND FOLLOW TO SEE MORE HOME IMPROVEMENT PROJECTS"
@@ -50,26 +49,16 @@ done
 
 createFfmpegInputFile ts
 
-# render the video file without graphics included
-if [ -e vertical ]; then
-    renderVerticalVideo
+/usr/bin/ffmpeg -y -hide_banner -init_hw_device vaapi=foo:/dev/dri/renderD128 -hwaccel vaapi -hwaccel_output_format nv12 -f concat -safe 0 -i ffmpeg.input -filter_hw_device foo -vf "format=vaapi|nv12,hwupload" -vcodec h264_vaapi "outputNoGraphics.mp4";
+
+commandReturnCode=$?
+if [ $commandReturnCode -gt 0 ]; then
+    infoMessage "Rendering with CPU"
+    /usr/bin/ffmpeg -y -hide_banner -f concat -i ffmpeg.input "outputNoGraphics.mp4";
 
     commandReturnCode=$?
     if [ $commandReturnCode -gt 0 ]; then
         errorMessage "Unable to render with CPU"
-    fi
-else
-    ffmpeg -y -hide_banner -init_hw_device vaapi=foo:/dev/dri/renderD128 -hwaccel vaapi -hwaccel_output_format nv12 -f concat -safe 0 -i ffmpeg.input -filter_hw_device foo -vf "format=vaapi|nv12,hwupload" -vcodec h264_vaapi "outputNoGraphics.mp4";
-
-    commandReturnCode=$?
-    if [ $commandReturnCode -gt 0 ]; then
-        infoMessage "Rendering with CPU"
-        ffmpeg -y -hide_banner -f concat -i ffmpeg.input "outputNoGraphics.mp4";
-
-        commandReturnCode=$?
-        if [ $commandReturnCode -gt 0 ]; then
-            errorMessage "Unable to render with CPU"
-        fi
     fi
 fi
 
@@ -80,21 +69,8 @@ if [ "${subscribeBoxText}" != "" ]; then
     videoGraphicsFilter="${videoGraphicsFilter},drawtext=text='${subscribeBoxText}':fontcolor=white:box=1:boxcolor=${subscribeBoxColor}@1:boxborderw=20:fontsize=${fontSize}:${LOWERLEFT}:enable='if(lt(t,10),0,if(lt(mod(t-10,${brandDelaySeconds}),${ctaDuration}),1,0))'"
 fi
 
-debugMessage "Creating output without graphics file"
-
-ffmpeg -y -hide_banner -init_hw_device vaapi=foo:/dev/dri/renderD128 -hwaccel vaapi -hwaccel_output_format nv12 -safe 0 -i outputNoGraphics.mp4 -filter_hw_device foo -vf "${videoGraphicsFilter}, format=vaapi|nv12,hwupload" -vcodec h264_vaapi -shortest -c:a copy outputFinal.mp4
-
-commandReturnCode=$?
-if [ $commandReturnCode -gt 0 ]; then
-    infoMessage "Rendering with CPU"
-    ffmpeg -y -hide_banner -i outputNoGraphics.mp4 -vf "${videoGraphicsFilter}" -shortest -c:a copy outputFinal.mp4;
-
-    commandReturnCode=$?
-    if [ $commandReturnCode -gt 0 ]; then
-        errorMessage "Unable to render with CPU"
-    fi
-fi
-
-tar -cJF archive.tar outputNoGraphics.mp4
+renderFinalVideo "${videoGraphicsFilter}"
 
 infoMessage "Done rendering video"
+
+clear

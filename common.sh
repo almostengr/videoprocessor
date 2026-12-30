@@ -37,17 +37,9 @@ ctaDuration=7
 subscribeBoxColor="black"
 # subscribeBoxText=""
 
-followBoxColor="black"
-# followPageText=""
-
 bgBoxColor="black"
 brandDelaySeconds=297
 fontSize="h/34"
-
-DASHCAM_BRANDING="Kenny Ram Dash Cam"
-ALMOSTENGR_BRANDING="@almostengr"
-RHTSERVICES_BRANDING="rhtservices.net"
-CARRIAGE_HILLS_BRANDING="Carriage Hills Neighborhood Assocation"
 
 check_disk_space() {
     # Set your minimum required space in Gigabytes (e.g., 20 GB)
@@ -286,21 +278,18 @@ renderFinalVideo() {
 }
 
 loadChannelDashCam() { 
-    # AUDIO=$(selectMixTrack())
     CHANNEL_BRAND_TEXT="KENNY RAM DASH CAM"
     BRAND_TEXT_BG_COLOR="green"
     ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_dashcam"
 }
 
 loadChannelDashCamCar() { 
-    # AUDIO=$(selectMixTrack())
     CHANNEL_BRAND_TEXT="KENNY RAM DASH CAM"
     BRAND_TEXT_BG_COLOR="green"
     ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_dashcam"
 }
 
 loadChannelDashCamTruck() { 
-    # AUDIO=$(selectMixTrack())
     CHANNEL_BRAND_TEXT="KENNY RAM DASH CAM"
     BRAND_TEXT_BG_COLOR="green"
     ARCHIVE_DIRECTORY="${BASE_DIRECTORY}/archive_dashcam"
